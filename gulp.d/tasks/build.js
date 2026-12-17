@@ -50,9 +50,9 @@ module.exports = (src, dest, preview) => () => {
     postcssVar({ preserve: preview }),
     preview ? postcssCalc : () => {},
     autoprefixer,
-    preview
-      ? () => {}
-      : (css, result) => cssnano({ preset: 'default' })(css, result).then(() => postcssPseudoElementFixer(css, result)),
+    // cssnano 5+ is a plugin pack that rewrites ::before to :before at OnceExit, so the fixer runs at OnceExit after it
+    preview ? () => {} : cssnano({ preset: 'default' }),
+    preview ? () => {} : { postcssPlugin: 'pseudo-element-fixer', OnceExit: postcssPseudoElementFixer },
   ]
 
   return merge(
