@@ -20,7 +20,7 @@
   ],
   "devDependencies": {
     "@fortawesome/fontawesome-free": "~5.15.4",
-    "@playwright/test": "~1.63.0",
+    "@playwright/test": "~1.66.0",
     "asciidoctor.js": "1.5.9",
     "autoprefixer": "^10.7.1",
     "browser-pack-flat": "~3.5.0",
