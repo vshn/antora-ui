@@ -45,7 +45,7 @@
     "pagefind": "~1.5.2",
     "postcss": "^8.5.35",
     "postcss-calc": "^10.1.1",
-    "postcss-custom-properties": "^14.0.6",
+    "postcss-custom-properties": "^15.0.0",
     "postcss-import": "^16.2.0",
     "postcss-url": "^10.1.4",
     "require-directory": "~2.1",
