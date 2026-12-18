@@ -70,7 +70,13 @@ module.exports = (src, previewSrc, previewDest, sink = () => map()) => () =>
     ))
 
 function loadSampleUiModel (src) {
-  return fs.readFile(ospath.join(src, 'ui-model.yml'), 'utf8').then((contents) => yaml.load(contents))
+  return fs.readFile(ospath.join(src, 'ui-model.yml'), 'utf8').then((contents) => {
+    const model = yaml.load(contents)
+    // PREVIEW_SITE_URL replaces the sample's http://localhost:5252 where the preview is published;
+    // empty, the header links to the preview's own home page instead
+    if (process.env.PREVIEW_SITE_URL !== undefined) model.site.url = process.env.PREVIEW_SITE_URL || undefined
+    return model
+  })
 }
 
 function registerPartials (src) {

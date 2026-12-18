@@ -114,6 +114,8 @@ jobs:
       if: github.event_name == 'push' && github.ref == 'refs/heads/master'
       env:
         BRAND: ${{ matrix.brand }}
+        # without the sample's localhost URL, the header links to the published preview itself
+        PREVIEW_SITE_URL: ''
       run: |
         npx gulp bundle:preview --brand="$BRAND"
         cp -R "screenshots/$BRAND" public/screenshots
