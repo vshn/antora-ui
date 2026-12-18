@@ -44,7 +44,7 @@
     "neostandard": "0.14.0-next.1",
     "pagefind": "~1.5.2",
     "postcss": "^8.5.35",
-    "postcss-calc": "^10.1.1",
+    "postcss-calc": "^11.0.0",
     "postcss-custom-properties": "^15.0.0",
     "postcss-import": "^16.2.0",
     "postcss-url": "^10.1.4",
