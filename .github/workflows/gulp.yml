@@ -108,6 +108,24 @@ jobs:
         path: screenshots/${{ matrix.brand }}/
         if-no-files-found: error
 
+    # master only: the preview pages again, now with this brand's published bundle assets (the screenshot
+    # step rebuilt them with the preview assets), plus its screenshots, for the GitHub Pages site
+    - name: Build the preview pages for GitHub Pages
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      env:
+        BRAND: ${{ matrix.brand }}
+      run: |
+        npx gulp bundle:preview --brand="$BRAND"
+        cp -R "screenshots/$BRAND" public/screenshots
+
+    - name: Upload the preview pages
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      uses: actions/upload-artifact@v7
+      with:
+        name: pages-${{ matrix.brand }}
+        path: public/
+        if-no-files-found: error
+
     - name: Upload test results
       if: failure()
       uses: actions/upload-artifact@v7
@@ -120,6 +138,44 @@ jobs:
       with:
         name: ui-bundle-${{ matrix.brand }}
         path: ${{ env.UI_BUNDLE }}
+
+  # Master is the next release, so its preview pages and screenshots go to GitHub Pages for a look
+  # before a release is cut. Pages must be enabled once, with GitHub Actions as its source.
+  pages:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # a newer push waits for the running deployment instead of cancelling it halfway
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Collect every brand's preview pages
+      uses: actions/download-artifact@v7
+      with:
+        pattern: pages-*
+        path: site
+
+    - name: Build the site index
+      run: sh .github/scripts/pages-site.sh site
+
+    - name: Upload the site
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: site
+
+    - name: Deploy to GitHub Pages
+      id: deploy
+      uses: actions/deploy-pages@v5
 
   release:
     needs: build

@@ -183,6 +183,9 @@ This works by monitoring the project for changes, running the `preview:build` ta
 
 Press kbd:[Ctrl+C] to stop the preview server and end the continuous build.
 
+To look at the next release without building it, open https://vshn.github.io/antora-ui/.
+Each push to `master` publishes there the preview pages of every brand, built with that brand's bundle assets, and the screenshots CI takes of them.
+
 === Search
 
 The search box uses https://pagefind.app[Pagefind] when the site has a Pagefind index, and otherwise the `/search` endpoint of the search engine container.
