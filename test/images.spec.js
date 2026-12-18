@@ -2,7 +2,6 @@
 
 const fs = require('fs')
 const path = require('path')
-const { execFileSync } = require('child_process')
 const { test, expect } = require('@playwright/test')
 
 const ROOT = path.join(__dirname, '..')
@@ -12,12 +11,19 @@ const METADATA = new Set(['tEXt', 'zTXt', 'iTXt', 'tIME'])
 
 function chunkTypes (buffer) {
   const types = []
-  for (let i = 8; i < buffer.length; i += 12 + buffer.readUInt32BE(i)) types.push(buffer.toString('latin1', i + 4, i + 8))
+  for (let i = 8; i < buffer.length; i += 12 + buffer.readUInt32BE(i)) {
+    types.push(buffer.toString('latin1', i + 4, i + 8))
+  }
   return types
 }
 
 test('commits PNG images already optimized, without editor metadata', () => {
-  const pngs = execFileSync('git', ['ls-files', '*.png'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)
+  // the bundle takes its images from these two folders
+  const pngs = ['brands', 'src'].flatMap((dir) =>
+    fs.readdirSync(path.join(ROOT, dir), { recursive: true })
+      .filter((file) => file.endsWith('.png'))
+      .map((file) => path.join(dir, file))
+  )
   expect(pngs.length).toBeGreaterThan(0)
   const withMetadata = pngs
     .map((file) => [file, chunkTypes(fs.readFileSync(path.join(ROOT, file))).filter((type) => METADATA.has(type))])
