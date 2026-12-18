@@ -33,4 +33,13 @@ test.describe(`packaged CSS for ${BRAND}`, () => {
       expect(css, `${token} was left unresolved`).not.toContain(`var(${token})`)
     }
   })
+
+  // Both run at OnceExit next to cssnano's own OnceExit plugins, so their order in the plugin list matters.
+  test('keeps double-colon pseudo-elements and drops the :root custom properties', () => {
+    const file = fs.readdirSync(STAGED).find((name) => /^site(-[0-9a-f]{8})?\.css$/.test(name))
+    const css = fs.readFileSync(path.join(STAGED, file), 'utf8')
+    expect(css).toContain('::before')
+    expect(css, 'cssnano shortened ::before or ::after after the fixer ran').not.toMatch(/[^:]:(?:before|after)\b/)
+    expect(css, 'the :root custom properties were kept').not.toMatch(/:root\{[^}]*--[a-z]/)
+  })
 })

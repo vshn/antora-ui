@@ -48,11 +48,13 @@ module.exports = (src, dest, preview) => () => {
       { filter: '**/~@fortawesome/fontawesome-free/webfonts/*', url: copyFont },
     ]),
     postcssVar({ preserve: preview }),
+    // postcss-custom-properties 13+ always keeps the :root declarations; drop them once var() is resolved
+    preview ? () => {} : { postcssPlugin: 'drop-root-custom-properties', OnceExit: dropRootCustomProperties },
     preview ? postcssCalc : () => {},
     autoprefixer,
-    preview
-      ? () => {}
-      : (css, result) => cssnano({ preset: 'default' })(css, result).then(() => postcssPseudoElementFixer(css, result)),
+    // cssnano 5+ is a plugin pack that rewrites ::before to :before at OnceExit, so the fixer runs at OnceExit after it
+    preview ? () => {} : cssnano({ preset: 'default' }),
+    preview ? () => {} : { postcssPlugin: 'pseudo-element-fixer', OnceExit: postcssPseudoElementFixer },
   ]
 
   return merge(
@@ -126,5 +128,12 @@ module.exports = (src, dest, preview) => () => {
 function postcssPseudoElementFixer (css, result) {
   css.walkRules(/(?:^|[^:]):(?:before|after)/, (rule) => {
     rule.selector = rule.selectors.map((it) => it.replace(/(^|[^:]):(before|after)$/, '$1::$2')).join(',')
+  })
+}
+
+function dropRootCustomProperties (css) {
+  css.walkRules(':root', (rule) => {
+    rule.walkDecls(/^--/, (decl) => decl.remove())
+    if (!rule.nodes.length) rule.remove()
   })
 }
