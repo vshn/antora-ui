@@ -4,6 +4,7 @@
   var hljs = require('highlight.js/lib/core')
   hljs.registerLanguage('asciidoc', require('highlight.js/lib/languages/asciidoc'))
   hljs.registerLanguage('bash', require('highlight.js/lib/languages/bash'))
+  hljs.registerLanguage('c', require('highlight.js/lib/languages/c'))
   hljs.registerLanguage('clojure', require('highlight.js/lib/languages/clojure'))
   hljs.registerLanguage('cpp', require('highlight.js/lib/languages/cpp'))
   hljs.registerLanguage('csharp', require('highlight.js/lib/languages/csharp'))
@@ -38,6 +39,8 @@
   hljs.registerLanguage('swift', require('highlight.js/lib/languages/swift'))
   hljs.registerLanguage('xml', require('highlight.js/lib/languages/xml'))
   hljs.registerLanguage('yaml', require('highlight.js/lib/languages/yaml'))
+  // names highlight.js 9 knew and 11 dropped: c and h were part of cpp, php3 to php7 of php
+  hljs.registerAliases(['php3', 'php4', 'php5', 'php6', 'php7'], { languageName: 'php' })
   // highlight.js 11 highlights the text only and drops markup inside the block, which loses the
   // AsciiDoc callouts. Callouts always end their line, so take them out and put them back there.
   hljs.addPlugin({
