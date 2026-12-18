@@ -6,7 +6,6 @@ const buffer = require('vinyl-buffer')
 const concat = require('gulp-concat')
 const cssnano = require('cssnano')
 const fs = require('fs-extra')
-const imagemin = require('gulp-imagemin')
 const merge = require('merge-stream')
 const ospath = require('path')
 const path = ospath.posix
@@ -15,6 +14,7 @@ const postcssCalc = require('postcss-calc')
 const postcssImport = require('postcss-import')
 const postcssUrl = require('postcss-url')
 const postcssVar = require('postcss-custom-properties')
+const { optimize: optimizeSvg } = require('svgo')
 const { Transform } = require('stream')
 const map = (transform) => new Transform({ objectMode: true, transform })
 const through = () => map((file, enc, next) => next(null, file))
@@ -101,28 +101,35 @@ module.exports = (src, dest, preview) => () => {
       .src(['css/site.css', 'css/vendor/*.css'], { ...opts, sourcemaps })
       .pipe(postcss((file) => ({ plugins: postcssPlugins, options: { file } }))),
     vfs.src('font/*.{ttf,woff*(2)}', opts),
-    vfs.src('img/**/*.{gif,ico,jpg,png,svg}', opts).pipe(
-      preview
-        ? through()
-        : imagemin(
-          [
-            imagemin.gifsicle(),
-            imagemin.jpegtran(),
-            imagemin.optipng(),
-            imagemin.svgo({
-              plugins: [
-                { cleanupIDs: { preservePrefixes: ['icon-', 'view-'] } },
-                { removeViewBox: false },
-                { removeDesc: false },
-              ],
-            }),
-          ].reduce((accum, it) => (it ? accum.concat(it) : accum), [])
-        )
-    ),
+    // PNGs are committed already optimized (README.adoc, "Images"), so only the SVGs are minified
+    vfs.src('img/**/*.{gif,ico,jpg,png,svg}', opts).pipe(preview ? through() : map(minifySvg)),
     vfs.src('helpers/*.js', opts),
     vfs.src('layouts/*.hbs', opts),
     vfs.src('partials/*.hbs', opts)
   ).pipe(vfs.dest(dest, { sourcemaps: sourcemaps && '.' }))
+}
+
+// The sprite in octicons-16.svg is addressed as #icon-* and #view-*, and its <desc> holds the license.
+// The icons come from Inkscape with inline styles, which keep svgo from folding their transforms.
+const SVGO_CONFIG = {
+  multipass: true,
+  plugins: [
+    'convertStyleToAttrs',
+    {
+      name: 'preset-default',
+      params: { overrides: { cleanupIds: { preservePrefixes: ['icon-', 'view-'] }, removeDesc: false } },
+    },
+  ],
+}
+
+function minifySvg (file, enc, next) {
+  if (file.extname !== '.svg') return next(null, file)
+  try {
+    file.contents = Buffer.from(optimizeSvg(file.contents.toString(), { ...SVGO_CONFIG, path: file.path }).data)
+  } catch (err) {
+    return next(err)
+  }
+  next(null, file)
 }
 
 function postcssPseudoElementFixer (css, result) {

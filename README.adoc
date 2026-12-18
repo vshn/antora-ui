@@ -284,6 +284,16 @@ If you need to include source maps in the bundle, you can do so by setting the `
 In this case, the bundle will include the source maps, which can be used for debugging your production site.
 The bundle is for the `vshn` brand unless you also pass `--brand=<name>`.
 
+==== Images
+
+The bundle build minifies the SVG images with https://svgo.dev/[SVGO].
+It copies PNG images as they are, so optimize a PNG before you commit it:
+
+ $ optipng -o3 -strip all brands/<brand>/img/<image>.png
+
+`optipng` comes from your package manager (`brew install optipng`, `apt install optipng`).
+The test suite rejects a PNG that still carries an editor's text or timestamp chunks.
+
 == Copyright and License
 
 Copyright (C) 2017-present OpenDevise Inc. and the Antora Project.

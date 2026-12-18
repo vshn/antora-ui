@@ -117,6 +117,21 @@ test.describe('UI bundle', () => {
     for (const reference of referenced) expect(names, `${reference} is referenced but not shipped`).toContain(reference)
   })
 
+  test('minifies the SVG images, keeping their viewBox, license and sprite ids', async () => {
+    const svgs = (await readZip(BUNDLE)).filter(({ entry }) => entry.fileName.endsWith('.svg'))
+    expect(svgs.length).toBeGreaterThan(7)
+    for (const { entry, contents } of svgs) {
+      const svg = contents.toString()
+      expect(svg, `${entry.fileName} still has editor markup`)
+        .not.toMatch(/<\?xml|<!--|<metadata|sodipodi:|inkscape:|style=|>\s+</)
+      expect(svg, `${entry.fileName} lost its viewBox`).toMatch(/viewBox=/)
+    }
+    const octicons = svgs.find(({ entry }) => entry.fileName === 'img/octicons-16.svg').contents.toString()
+    for (const kept of ['id="icon-clippy"', 'id="view-clippy"', 'href="#icon-clippy"', '<desc>Octicons v11.2.0']) {
+      expect(octicons).toContain(kept)
+    }
+  })
+
   test('copies the Font Awesome font byte for byte', async () => {
     const entries = await readZip(BUNDLE)
     const font = entries.find(({ entry }) => entry.fileName === 'font/fa-solid-900.woff2')
