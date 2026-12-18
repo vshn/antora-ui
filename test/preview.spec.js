@@ -183,16 +183,21 @@ test.describe('search', () => {
   })
 
   test('loads Pagefind after the page, without waiting for the reader to search', async ({ page }) => {
-    const requests = []
-    page.on('request', (req) => {
-      if (req.url().includes('/pagefind/')) requests.push({ path: new URL(req.url()).pathname, at: Date.now() })
-    })
     await openPage(page, '/index.html')
-    const loadEnd = Date.now()
-    // nothing while the page itself is loading
-    expect(requests.filter((r) => r.at < loadEnd - 50)).toEqual([])
-    // but warmed up on its own, without a click, a hover or a keystroke
-    await expect.poll(() => requests.map((r) => r.path), { timeout: 10000 }).toContain('/pagefind/pagefind.js')
+    // Both times come from the page's clock: on a busy runner the test process learns of the load
+    // event late, after the idle warm-up has started. A resource entry appears once its response is in.
+    const timing = () => page.evaluate(() => ({
+      loadEnd: performance.getEntriesByType('navigation')[0].loadEventEnd,
+      starts: performance.getEntriesByType('resource')
+        .filter((e) => new URL(e.name).pathname === '/pagefind/pagefind.js')
+        .map((e) => e.startTime),
+    }))
+    // warmed up on its own, without a click, a hover or a keystroke
+    await expect.poll(async () => (await timing()).starts.length, { timeout: 10000 }).toBeGreaterThan(0)
+    // but not while the page itself was loading
+    const { loadEnd, starts } = await timing()
+    expect(loadEnd).toBeGreaterThan(0)
+    expect(starts.filter((start) => start < loadEnd)).toEqual([])
     expect(await page.locator('article.doc h1.page').textContent()).not.toMatch(/Search Results/)
   })
 
