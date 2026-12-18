@@ -38,6 +38,33 @@
   hljs.registerLanguage('swift', require('highlight.js/lib/languages/swift'))
   hljs.registerLanguage('xml', require('highlight.js/lib/languages/xml'))
   hljs.registerLanguage('yaml', require('highlight.js/lib/languages/yaml'))
+  // highlight.js 11 highlights the text only and drops markup inside the block, which loses the
+  // AsciiDoc callouts. Callouts always end their line, so take them out and put them back there.
+  hljs.addPlugin({
+    'before:highlightElement': function (data) {
+      var el = data.el
+      el.callouts = [].slice.call(el.querySelectorAll('i.conum')).map(function (conum) {
+        var range = document.createRange()
+        range.setStart(el, 0)
+        range.setEndBefore(conum)
+        var line = range.toString().split('\n').length - 1
+        var nodes = [conum]
+        var number = conum.nextElementSibling
+        if (number && number.tagName === 'B') nodes.push(number)
+        var html = nodes.map(function (node) { return node.outerHTML }).join('')
+        nodes.forEach(function (node) { node.parentNode.removeChild(node) })
+        return { line: line, html: html }
+      })
+    },
+    'after:highlightElement': function (data) {
+      var el = data.el
+      if (!el.callouts || !el.callouts.length) return
+      var lines = el.innerHTML.split('\n')
+      el.callouts.forEach(function (callout) { lines[callout.line] += callout.html })
+      el.innerHTML = lines.join('\n')
+      delete el.callouts
+    },
+  })
   ;[].slice.call(document.querySelectorAll('pre code.hljs')).forEach(function (node) {
     hljs.highlightElement(node)
   })
