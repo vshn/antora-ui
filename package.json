@@ -9,7 +9,7 @@
     "url": "https://github.com/vshn/antora-ui.git"
   },
   "engines": {
-    "node": ">= 20"
+    "node": ">= 22"
   },
   "scripts": {
     "test": "playwright test",
