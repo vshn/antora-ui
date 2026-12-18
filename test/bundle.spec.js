@@ -122,7 +122,8 @@ test.describe('UI bundle', () => {
     expect(svgs.length).toBeGreaterThan(7)
     for (const { entry, contents } of svgs) {
       const svg = contents.toString()
-      expect(svg, `${entry.fileName} still has editor markup`).not.toMatch(/<\?xml|<!--|<metadata|sodipodi:|inkscape:|style=|>\s+</)
+      expect(svg, `${entry.fileName} still has editor markup`)
+        .not.toMatch(/<\?xml|<!--|<metadata|sodipodi:|inkscape:|style=|>\s+</)
       expect(svg, `${entry.fileName} lost its viewBox`).toMatch(/viewBox=/)
     }
     const octicons = svgs.find(({ entry }) => entry.fileName === 'img/octicons-16.svg').contents.toString()
