@@ -24,7 +24,7 @@
     "asciidoctor.js": "1.5.9",
     "autoprefixer": "^10.7.1",
     "browser-pack-flat": "~3.5.0",
-    "browserify": "~16.5",
+    "browserify": "~17.0.0",
     "cssnano": "^7.1.9",
     "eslint": "~10.11.0",
     "fancy-log": "~2.0.0",
