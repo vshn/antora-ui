@@ -37,7 +37,8 @@
 }
 
 .hljs-type,
-.hljs-class .hljs-title {
+.hljs-class .hljs-title,
+.hljs-title.class_ {
   color: #458;
   font-weight: var(--monospace-font-weight-bold);
 }

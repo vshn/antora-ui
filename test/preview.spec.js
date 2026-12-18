@@ -116,6 +116,32 @@ test.describe('preview page', () => {
       .toBeVisible()
   })
 
+  test('keeps the callouts in highlighted code blocks, at the end of their line', async ({ page }) => {
+    const warnings = []
+    const { consoleErrors } = await openPage(page, '/index.html', (p) => {
+      p.on('console', (msg) => { if (msg.type() === 'warning') warnings.push(msg.text()) })
+    })
+    const html = await (await page.request.get('/index.html')).text()
+    const expected = (html.match(/<code[^>]*>[\s\S]*?<\/code>/g) || []).join('').split('class="conum"').length - 1
+    expect(expected).toBeGreaterThan(0)
+    // wait until highlight.js has run on the blocks that have callouts
+    await expect(page.locator('.doc pre code.language-dns span[class^="hljs-"]').first()).toBeVisible()
+    const callouts = page.locator('.doc pre code.hljs .conum')
+    await expect(callouts).toHaveCount(expected)
+    // each callout and its number stay together and end their line
+    for (const tail of await callouts.evaluateAll((els) => els.map((el) => {
+      const range = document.createRange()
+      range.setStartAfter(el.nextElementSibling)
+      range.setEndAfter(el.closest('code').lastChild)
+      return { number: el.nextElementSibling.textContent, rest: range.toString().split('\n')[0] }
+    }))) {
+      expect(tail.number).toMatch(/^\(\d+\)$/)
+      expect(tail.rest.trim()).toBe('')
+    }
+    expect(warnings.filter((w) => /unescaped HTML/i.test(w))).toEqual([])
+    expect(consoleErrors).toEqual([])
+  })
+
   test('renders the menu macro caret', async ({ page }) => {
     await openPage(page, '/index.html')
     const caret = page.locator('.doc .menuseq i.caret').first()

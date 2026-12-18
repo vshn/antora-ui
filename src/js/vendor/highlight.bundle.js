@@ -1,12 +1,13 @@
 ;(function () {
   'use strict'
 
-  var hljs = require('highlight.js/lib/highlight')
+  var hljs = require('highlight.js/lib/core')
   hljs.registerLanguage('asciidoc', require('highlight.js/lib/languages/asciidoc'))
   hljs.registerLanguage('bash', require('highlight.js/lib/languages/bash'))
+  hljs.registerLanguage('c', require('highlight.js/lib/languages/c'))
   hljs.registerLanguage('clojure', require('highlight.js/lib/languages/clojure'))
   hljs.registerLanguage('cpp', require('highlight.js/lib/languages/cpp'))
-  hljs.registerLanguage('cs', require('highlight.js/lib/languages/cs'))
+  hljs.registerLanguage('csharp', require('highlight.js/lib/languages/csharp'))
   hljs.registerLanguage('css', require('highlight.js/lib/languages/css'))
   hljs.registerLanguage('dns', require('highlight.js/lib/languages/dns'))
   hljs.registerLanguage('diff', require('highlight.js/lib/languages/diff'))
@@ -38,7 +39,36 @@
   hljs.registerLanguage('swift', require('highlight.js/lib/languages/swift'))
   hljs.registerLanguage('xml', require('highlight.js/lib/languages/xml'))
   hljs.registerLanguage('yaml', require('highlight.js/lib/languages/yaml'))
+  // names highlight.js 9 knew and 11 dropped: c and h were part of cpp, php3 to php7 of php
+  hljs.registerAliases(['php3', 'php4', 'php5', 'php6', 'php7'], { languageName: 'php' })
+  // highlight.js 11 highlights the text only and drops markup inside the block, which loses the
+  // AsciiDoc callouts. Callouts always end their line, so take them out and put them back there.
+  hljs.addPlugin({
+    'before:highlightElement': function (data) {
+      var el = data.el
+      el.callouts = [].slice.call(el.querySelectorAll('i.conum')).map(function (conum) {
+        var range = document.createRange()
+        range.setStart(el, 0)
+        range.setEndBefore(conum)
+        var line = range.toString().split('\n').length - 1
+        var nodes = [conum]
+        var number = conum.nextElementSibling
+        if (number && number.tagName === 'B') nodes.push(number)
+        var html = nodes.map(function (node) { return node.outerHTML }).join('')
+        nodes.forEach(function (node) { node.parentNode.removeChild(node) })
+        return { line: line, html: html }
+      })
+    },
+    'after:highlightElement': function (data) {
+      var el = data.el
+      if (!el.callouts || !el.callouts.length) return
+      var lines = el.innerHTML.split('\n')
+      el.callouts.forEach(function (callout) { lines[callout.line] += callout.html })
+      el.innerHTML = lines.join('\n')
+      delete el.callouts
+    },
+  })
   ;[].slice.call(document.querySelectorAll('pre code.hljs')).forEach(function (node) {
-    hljs.highlightBlock(node)
+    hljs.highlightElement(node)
   })
 })()
