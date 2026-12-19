@@ -38,7 +38,7 @@ module.exports = (src, dest, bundleFileName, onFinish, brandName) => () => {
       })
       .on('error', reject)
     vfs
-      .src('**/*', { base: src, cwd: src })
+      .src('**/*', { base: src, cwd: src, encoding: false })
       .on('error', reject)
       .pipe(
         new Transform({
