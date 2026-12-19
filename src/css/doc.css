@@ -336,7 +336,7 @@ h1.page + aside.toc.embedded {
   width: 1em;
   height: 1em;
   vertical-align: -0.125em;
-  background-color: currentColor;
+  background-color: currentcolor;
   mask: var(--admonition-icon) center / contain no-repeat;
 }
 
@@ -374,7 +374,7 @@ h1.page + aside.toc.embedded {
   vertical-align: middle;
 }
 
-.doc .image:not(.left):not(.right) > img {
+.doc .image:not(.left, .right) > img {
   margin-top: -0.2em;
 }
 
@@ -659,7 +659,7 @@ h1.page + aside.toc.embedded {
 }
 
 .doc .source-toolbox svg.copy-icon {
-  fill: currentColor;
+  fill: currentcolor;
 }
 
 .doc .source-toolbox .copy-toast {
@@ -747,7 +747,7 @@ h1.page + aside.toc.embedded {
 }
 
 .doc .conum[data-value] {
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   border-radius: 100%;
   display: inline-block;
   font-family: var(--body-font-family);
@@ -841,7 +841,7 @@ h1.page + aside.toc.embedded {
 
 .doc .nobreak {
   hyphens: none;
-  word-wrap: normal;
+  overflow-wrap: normal;
 }
 
 /* Search field */
@@ -893,10 +893,7 @@ h1.page + aside.toc.embedded {
 
 .doc .search-div .search-paragraph {
   line-height: normal;
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-top: 0.5em;
-  padding-bottom: 0.5em;
+  padding: 0.5em 10px;
 }
 
 .doc .search-div .search-paragraph .search-link {
