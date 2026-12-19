@@ -37,6 +37,8 @@ jobs:
   build:
     needs: brands
     runs-on: ubuntu-latest
+    # the newest Node is a warning: its failure shows on the run, but does not hold back a release or Pages
+    continue-on-error: ${{ matrix.node != '22' }}
     strategy:
       fail-fast: false
       matrix:
