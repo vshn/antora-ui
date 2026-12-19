@@ -1,7 +1,7 @@
 /* K8up logo */
 
 .k8up_logo {
-  background: transparent url(../img/k8up.svg) no-repeat center;
+  background: transparent url("../img/k8up.svg") no-repeat center;
   background-size: contain;
   width: 40px;
   height: 40px;
