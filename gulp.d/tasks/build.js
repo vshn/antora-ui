@@ -6,7 +6,7 @@ const buffer = require('vinyl-buffer')
 const concat = require('gulp-concat')
 const cssnano = require('cssnano')
 const fs = require('fs-extra')
-const merge = require('merge-stream')
+const merge = require('../lib/merge-streams')
 const ospath = require('path')
 const path = ospath.posix
 const postcss = require('gulp-postcss')
@@ -22,7 +22,8 @@ const uglify = require('gulp-uglify')
 const vfs = require('vinyl-fs')
 
 module.exports = (src, dest, preview) => () => {
-  const opts = { base: src, cwd: src }
+  // vinyl-fs 4 decodes file contents as UTF-8 by default, which corrupts fonts and images
+  const opts = { base: src, cwd: src, encoding: false }
   const copyFont = (asset) => {
     const relpath = asset.pathname.substr(1)
     const abspath = require.resolve(relpath)
