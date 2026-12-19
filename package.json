@@ -54,7 +54,7 @@
     "svgo": "~4.1.0",
     "typeface-montserrat": "^1.1.13",
     "vinyl-buffer": "~1.0",
-    "vinyl-fs": "~3.0",
+    "vinyl-fs": "~4.0.0",
     "yauzl": "~2.10.0",
     "yazl": "~2.5.1"
   },
