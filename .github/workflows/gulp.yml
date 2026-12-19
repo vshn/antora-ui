@@ -41,6 +41,12 @@ jobs:
       fail-fast: false
       matrix:
         brand: ${{ fromJSON(needs.brands.outputs.names) }}
+        # Every brand is built and tested on the oldest Node the engines range allows, which is what
+        # publishes the artifacts. One extra run checks the newest major, so a break there shows early.
+        node: ['22']
+        include:
+        - brand: vshn
+          node: '26'
 
     steps:
     - name: Checkout
@@ -49,7 +55,7 @@ jobs:
     - name: Setup Node.js
       uses: actions/setup-node@v7
       with:
-        node-version: '22'
+        node-version: ${{ matrix.node }}
         cache: 'npm'
 
     - name: Install dependencies
@@ -94,14 +100,14 @@ jobs:
     # because a failing brand is the one a reviewer most wants to look at, but not when the browser was
     # never installed, where it would only add a second, misleading failure.
     - name: Capture screenshots
-      if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.playwright.outcome == 'success' && matrix.node == '22' }}
       run: npx playwright test test/screenshot.spec.js
       env:
         BRAND: ${{ matrix.brand }}
         SCREENSHOTS: '1'
 
     - name: Upload screenshots
-      if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
+      if: ${{ !cancelled() && steps.playwright.outcome == 'success' && matrix.node == '22' }}
       uses: actions/upload-artifact@v7
       with:
         name: screenshots-${{ matrix.brand }}
@@ -111,7 +117,7 @@ jobs:
     # master only: the preview pages again, now with this brand's published bundle assets (the screenshot
     # step rebuilt them with the preview assets), plus its screenshots, for the GitHub Pages site
     - name: Build the preview pages for GitHub Pages
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.node == '22'
       env:
         BRAND: ${{ matrix.brand }}
         # without the sample's localhost URL, the header links to the published preview itself
@@ -121,7 +127,7 @@ jobs:
         cp -R "screenshots/$BRAND" public/screenshots
 
     - name: Upload the preview pages
-      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master' && matrix.node == '22'
       uses: actions/upload-artifact@v7
       with:
         name: pages-${{ matrix.brand }}
@@ -132,10 +138,11 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: test-results-${{ matrix.brand }}
+        name: test-results-${{ matrix.brand }}-node${{ matrix.node }}
         path: test-results/
 
     - name: Upload Artifact
+      if: matrix.node == '22'
       uses: actions/upload-artifact@v7
       with:
         name: ui-bundle-${{ matrix.brand }}
