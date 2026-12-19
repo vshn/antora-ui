@@ -11,10 +11,16 @@ module.exports = (...sources) => {
   let open = sources.length
   if (!open) out.end()
   for (const source of sources) {
+    let ended = false
     source
       .on('data', (item) => out.write(item))
       .on('error', (err) => out.destroy(err))
-      .on('end', () => --open || out.end())
+      .on('end', () => {
+        ended = true
+        if (!--open) out.end()
+      })
+      // a source destroyed without an error never ends, and the build would wait for it forever
+      .on('close', () => ended || out.destroy(new Error('a merged stream closed before it ended')))
   }
   return out
 }

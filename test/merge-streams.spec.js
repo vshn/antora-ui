@@ -32,3 +32,9 @@ test('passes on an error from any source', async () => {
   const failing = new Readable({ objectMode: true, read () { this.destroy(new Error('boom')) } })
   await expect(collect(mergeStreams(Readable.from([1], { objectMode: true }), failing))).rejects.toThrow('boom')
 })
+
+test('fails instead of hanging when a source closes before it ends', async () => {
+  const aborted = new Readable({ objectMode: true, read () { this.destroy() } })
+  const merged = mergeStreams(Readable.from([1], { objectMode: true }), aborted)
+  await expect(collect(merged)).rejects.toThrow(/closed before/)
+})
