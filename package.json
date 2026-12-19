@@ -55,7 +55,7 @@
     "typeface-montserrat": "^1.1.13",
     "vinyl-buffer": "~1.0",
     "vinyl-fs": "~3.0",
-    "yauzl": "~2.10.0",
+    "yauzl": "~3.4.0",
     "yazl": "~2.5.1"
   },
   "dependencies": {
