@@ -34,12 +34,14 @@
     {
       "description": "stylelint and its config only install together (stylelint 18 and stylelint-config-standard 41 failed apart)",
       "matchPackageNames": ["stylelint", "stylelint-config-standard"],
-      "groupName": "stylelint"
+      "groupName": "stylelint",
+      "separateMajorMinor": false
     },
     {
       "description": "ESLint, its packages and neostandard move together for the same reason",
       "matchPackageNames": ["eslint", "@eslint/**", "neostandard"],
-      "groupName": "eslint"
+      "groupName": "eslint",
+      "separateMajorMinor": false
     },
     {
       "description": "Keep Font Awesome on v5: content uses v5 icon names in icon:name[] macros, and v6 and v7 renamed icons and styles",
