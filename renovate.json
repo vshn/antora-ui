@@ -3,6 +3,7 @@
   "extends": [
     "config:recommended"
   ],
+  "internalChecksFilter": "strict",
   "packageRules": [
     {
       "description": "Auto-merge GitHub Actions updates",
@@ -18,7 +19,7 @@
       "automergeType": "pr"
     },
     {
-      "description": "Auto-merge majors of lint and test tools: they never reach the UI bundle, and a breaking change fails CI, which blocks the merge. Majors of packages that build the bundle stay manual, because CI cannot judge their output.",
+      "description": "Auto-merge majors of lint and test tools: they never reach the UI bundle, and a breaking change fails CI (gulp bundle runs lint), which blocks the merge. Majors of packages that build the bundle stay manual, because CI cannot judge their output.",
       "matchPackageNames": ["eslint", "@eslint/**", "neostandard", "globals", "stylelint", "stylelint-config-standard", "@playwright/test", "yauzl"],
       "matchUpdateTypes": ["major"],
       "automerge": true,
@@ -32,7 +33,7 @@
     },
     {
       "description": "stylelint and its config only install together (stylelint 18 and stylelint-config-standard 41 failed apart)",
-      "matchPackageNames": ["stylelint", "stylelint-config-*"],
+      "matchPackageNames": ["stylelint", "stylelint-config-standard"],
       "groupName": "stylelint"
     },
     {
