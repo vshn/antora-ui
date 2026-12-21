@@ -75,7 +75,7 @@ Antora renders that page through `src/layouts/opensearch.hbs`, which writes an O
 The descriptor is built from the site's own `site.url`, `site.title` and `search_page_path`.
 It cannot be a static file in the UI, because Antora copies static files verbatim and OpenSearch needs absolute URLs.
 Antora publishes that page under its component path, not at the site root: a component named `docs` produces `/docs/opensearch.html`.
-Verified by building a site in `ghcr.io/vshn/antora:3.1.14`.
+Verified by building a site in `ghcr.io/vshn/antora:3.1.14.1`.
 Browsers want the descriptor served as `application/opensearchdescription+xml`, so each site maps its own path in the nginx configuration it already ships:
 
 [source,nginx]

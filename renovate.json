@@ -4,6 +4,15 @@
     "config:recommended"
   ],
   "internalChecksFilter": "strict",
+  "customManagers": [
+    {
+      "description": "The Antora image CI builds a site in, and the version the brand docs name for it",
+      "customType": "regex",
+      "managerFilePatterns": ["/^test/antora-image\\.sh$/", "/^docs/modules/ROOT/pages/brands\\.adoc$/"],
+      "matchStrings": ["(?<depName>ghcr\\.io/vshn/antora):(?<currentValue>\\d+(?:\\.\\d+)+)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "description": "Auto-merge GitHub Actions updates",
@@ -42,6 +51,12 @@
       "matchPackageNames": ["eslint", "@eslint/**", "neostandard"],
       "groupName": "eslint",
       "separateMajorMinor": false
+    },
+    {
+      "description": "Node majors are chosen by hand: .nvmrc and CI's first matrix entry stay on the oldest major the engines range allows, and CI runs one job on the newest major",
+      "matchDepNames": ["node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     },
     {
       "description": "Keep Font Awesome on v5: content uses v5 icon names in icon:name[] macros, and v6 and v7 renamed icons and styles",
