@@ -2,7 +2,7 @@
 # Builds a small site with the brand's bundle inside the Antora image the documentation sites use.
 # A bundle that image cannot load makes Antora exit 0 without writing anything, so check the output.
 set -e
-IMAGE=${ANTORA_IMAGE:-ghcr.io/vshn/antora:3.1.14}
+IMAGE=${ANTORA_IMAGE:-ghcr.io/vshn/antora:3.1.14.1}
 BUNDLE=${UI_BUNDLE:-build/ui-bundle.zip}
 # the default bundle is the VSHN one, so a brand named without its bundle would test the wrong zip
 if [ -n "${BRAND:-}" ] && [ "$BRAND" != vshn ] && [ -z "${UI_BUNDLE:-}" ]; then

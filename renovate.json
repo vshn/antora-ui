@@ -4,6 +4,15 @@
     "config:recommended"
   ],
   "internalChecksFilter": "strict",
+  "customManagers": [
+    {
+      "description": "The Antora image CI builds a site in, and the version the brand docs name for it",
+      "customType": "regex",
+      "managerFilePatterns": ["/^test/antora-image\\.sh$/", "/^docs/modules/ROOT/pages/brands\\.adoc$/"],
+      "matchStrings": ["(?<depName>ghcr\\.io/vshn/antora):(?<currentValue>\\d+(?:\\.\\d+)+)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "description": "Auto-merge GitHub Actions updates",
